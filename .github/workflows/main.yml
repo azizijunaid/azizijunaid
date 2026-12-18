@@ -27,49 +27,6 @@ jobs:
             echo "API key length: ${#WAKATIME_API_KEY}"
           fi
 
-      # Step 2: Test WakaTime API
-      - name: Test WakaTime API
-        env:
-          WAKATIME_API_KEY: ${{ secrets.AUTH_TOKEN }}
-        run: |
-          python - <<'PY'
-          import os
-          import json
-          import urllib.request
-          import urllib.parse
-          import urllib.error
-
-          key = os.environ["WAKATIME_API_KEY"].strip()
-
-          url = "https://wakatime.com/api/v1/users/current/stats/last_7_days"
-          url += "?" + urllib.parse.urlencode({"api_key": key})
-
-          try:
-              response = urllib.request.urlopen(url, timeout=20)
-              result = json.loads(response.read())
-
-              print("HTTP Status: 200")
-
-              if "data" not in result:
-                  print("API ERROR:", result.get("error", "Unknown response"))
-                  raise SystemExit(1)
-
-              data = result["data"]
-              print("API authentication: SUCCESS")
-              print("Languages found:", len(data.get("languages", [])))
-              print("Start date:", data.get("start"))
-              print("End date:", data.get("end"))
-
-          except urllib.error.HTTPError as e:
-              print("HTTP ERROR:", e.code)
-              print("API response:", e.read().decode()[:500])
-              raise SystemExit(1)
-
-          except Exception as e:
-              print("Request failed:", str(e))
-              raise SystemExit(1)
-          PY
-
       # Step 3: Update README
       - name: Update WakaTime Stats
         uses: avinal/Profile-Readme-WakaTime@master
