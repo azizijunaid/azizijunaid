@@ -1,37 +1,37 @@
-
 name: Update README with my latest coding stats
-- name: Check WakaTime API Key
-  run: |
-    if [ -z "$WAKATIME_API_KEY" ]; then
-      echo "WakaTime API key is MISSING!"
-    else
-      echo "WakaTime API key is AVAILABLE!"
-    fi
-  env:
-    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+
 on:
   workflow_dispatch:
-    inputs:
-      git-ref:
-        required: false
   push:
-    branches: 
-    - main 
+    branches:
+      - main
   schedule:
-    - cron: '0 */12 * * *' 
+    - cron: '0 */12 * * *'
 
 jobs:
   update-readme:
     name: Update the WakaTime Stat
     runs-on: ubuntu-latest
+
     steps:
-      - uses: avinal/Profile-Readme-WakaTime@master
-        with:
-          # WakaTime API key stored in secrets, do not directly paste it here
+      # Step 1: Check whether the API key exists
+      - name: Check WakaTime API Key
+        run: |
+          if [ -z "$WAKATIME_API_KEY" ]; then
+            echo "WakaTime API key is MISSING!"
+            exit 1
+          else
+            echo "WakaTime API key is AVAILABLE!"
+            echo "API key length: ${#WAKATIME_API_KEY}"
+          fi
+        env:
           WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
-          # Automatic github token
+
+      # Step 2: Update WakaTime stats
+      - name: Update WakaTime Stats
+        uses: avinal/Profile-Readme-WakaTime@master
+        with:
+          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-          # Branch - newer GitHub repositories have "main" as default branch, change to main in that case, default is master
           BRANCH: "main"
-          # Manual Commit messages - write your own messages here
           COMMIT_MSG: "Automated Coding Activity Update :alien:"
