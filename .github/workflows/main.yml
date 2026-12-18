@@ -1,6 +1,14 @@
 
 name: Update README with my latest coding stats
-
+- name: Check WakaTime API Key
+  run: |
+    if [ -z "$WAKATIME_API_KEY" ]; then
+      echo "WakaTime API key is MISSING!"
+    else
+      echo "WakaTime API key is AVAILABLE!"
+    fi
+  env:
+    WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
 on:
   workflow_dispatch:
     inputs:
