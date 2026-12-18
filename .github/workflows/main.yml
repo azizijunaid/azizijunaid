@@ -30,7 +30,7 @@ jobs:
       # Step 2: Test WakaTime API
       - name: Test WakaTime API
         env:
-          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+          WAKATIME_API_KEY: ${{ secrets.AUTH_TOKEN }}
         run: |
           python - <<'PY'
           import os
